@@ -46,7 +46,7 @@
   .photo:focus-visible { outline: 3px solid #0b7cff; outline-offset: 3px; }
   .photo img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
   .dot { position: absolute; right: 2px; bottom: 8px; width: 29px; height: 29px; border-radius: 50%; background: #1fb26b; border: 3px solid #fff; }
-  .info { padding-top: 35px; min-width: 0; overflow-wrap: anywhere; }
+  .info { flex: 1; padding-top: 35px; min-width: 0; overflow-wrap: anywhere; }
   .name { margin: 0; line-height: 1.2; font-weight: 700; color: #0d1a3a; }
   .roles { margin: 6px 0 0; line-height: 28.5px; font-weight: 400; color: #33425c; }
   .exp { margin: 3px 0 0; line-height: 22px; font-weight: 700; color: #1652c0; }
@@ -54,7 +54,8 @@
   .desc { margin: 0; line-height: 22.5px; color: #141e36; overflow-wrap: anywhere; }
   .label { margin: 20px 0 10px; line-height: 20px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #1f3a5c; }
   .skills { display: flex; flex-wrap: wrap; gap: 10px 10.5px; }
-  .chip { height: 35.5px; padding: 0 18.5px; line-height: 32.5px; border: 1.5px solid #d8dfea; border-radius: 999px; background: #f2f5fa; color: #1a2436; }
+  /* nowrap: a pill is exactly as wide as its text, so the image export (which freezes that width) must not re-wrap it */
+  .chip { white-space: nowrap; height: 35.5px; padding: 0 18.5px; line-height: 32.5px; border: 1.5px solid #d8dfea; border-radius: 999px; background: #f2f5fa; color: #1a2436; }
   .hire { margin-top: 27px; height: 56px; line-height: 56px; border-radius: 999px; background: #0b7cff; color: #fff; text-align: center; font-weight: 700; }
 </style>
 </head>
