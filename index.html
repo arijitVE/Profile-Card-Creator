@@ -23,7 +23,8 @@
   label small { font-weight: 400; color: #6b7a92; }
   input, textarea, select { font: inherit; font-size: 15px; font-weight: 400; color: #1c2740; padding: 10px 12px; border: 1.5px solid #d8dfea; border-radius: 10px; background: #f8fafd; }
   input:focus, textarea:focus, select:focus { outline: 2px solid #0b7cff; outline-offset: 1px; }
-  form h2 { margin: 8px 0 0; padding-top: 18px; border-top: 1.5px solid #e3e8ef; font-size: 17px; color: #0d1a3a; }
+  .preview { width: 486px; max-width: 100%; display: grid; gap: 20px; }
+  .dl { background: #fff; border: 1.5px solid #dde3ec; border-radius: 20px; padding: 20px; display: grid; gap: 14px; }
   .custom { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #33425c; }
   #customRow[hidden] { display: none; }
   .custom input { width: 100%; min-width: 0; }
@@ -86,27 +87,9 @@
     <label>Core skills <small>Separate with commas</small>
       <textarea id="skills" placeholder="Python, FastAPI, Django, React, REST APIs, SQL, PostgreSQL, Langchain, Langgraph, Agentic AI, Open AI, RAG, Power BI, Power App, Power Automate, Zapier"></textarea>
     </label>
-
-    <h2>Download</h2>
-    <label>Image aspect ratio
-      <select id="ratio">
-        <option value="2:3" selected>2 : 3 Portrait (like the sample)</option>
-        <option value="1:1">1 : 1 Square</option>
-        <option value="4:5">4 : 5 Portrait post</option>
-        <option value="9:16">9 : 16 Story</option>
-        <option value="16:9">16 : 9 Landscape</option>
-        <option value="custom">Custom…</option>
-      </select>
-    </label>
-    <label id="customRow" hidden>Custom ratio <small>Width : height, e.g. 3 : 4 or 1080 : 1350</small>
-      <span class="custom">
-        <input id="rw" type="number" min="1" step="any" value="3" aria-label="Custom ratio width"> :
-        <input id="rh" type="number" min="1" step="any" value="4" aria-label="Custom ratio height">
-      </span>
-    </label>
-    <button type="button" id="download">Download card as image</button>
   </form>
 
+  <div class="preview">
   <article class="card" aria-label="Profile card preview">
     <!-- Font sizes live inside the card, marked !important: the image library copies this block into the export
          and rounds every other font size down (floor - 0.1px), which would make text wrap differently. -->
@@ -140,6 +123,27 @@
     <div class="skills" id="cSkills"></div>
     <div class="hire" id="cHire"></div>
   </article>
+
+  <section class="dl" aria-label="Download">
+    <label>Image aspect ratio
+      <select id="ratio">
+        <option value="2:3" selected>2 : 3 Portrait (like the sample)</option>
+        <option value="1:1">1 : 1 Square</option>
+        <option value="4:5">4 : 5 Portrait post</option>
+        <option value="9:16">9 : 16 Story</option>
+        <option value="16:9">16 : 9 Landscape</option>
+        <option value="custom">Custom…</option>
+      </select>
+    </label>
+    <label id="customRow" hidden>Custom ratio <small>Width : height, e.g. 3 : 4 or 1080 : 1350</small>
+      <span class="custom">
+        <input id="rw" type="number" min="1" step="any" value="3" aria-label="Custom ratio width"> :
+        <input id="rh" type="number" min="1" step="any" value="4" aria-label="Custom ratio height">
+      </span>
+    </label>
+    <button type="button" id="download">Download card as image</button>
+  </section>
+  </div>
 </main>
 
 <script>
