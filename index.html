@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile Card Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- crossorigin lets the image export read and embed the font -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+<!-- turns the live card into an image; pinned version + integrity hash so the CDN copy can't be swapped -->
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js" integrity="sha384-Tha/42qsYmpYmQ07pX+nJzkKumO0BzKJxK/uzVc7xyBQxVCUgQBhQIG8L7vXK+9C" crossorigin="anonymous"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Figtree, system-ui, sans-serif; background: #f6f8fc; color: #1c2740; }
+  main { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; align-items: flex-start; padding: 40px 16px; }
+
+  /* ---------- form ---------- */
+  form { width: 400px; max-width: 100%; background: #fff; border: 1.5px solid #dde3ec; border-radius: 20px; padding: 24px; display: grid; gap: 16px; }
+  form h1 { margin: 0; font-size: 22px; color: #0d1a3a; }
+  form p { margin: 0; font-size: 13px; color: #5b6b85; }
+  label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: #33425c; }
+  label small { font-weight: 400; color: #6b7a92; }
+  input, textarea, select { font: inherit; font-size: 15px; font-weight: 400; color: #1c2740; padding: 10px 12px; border: 1.5px solid #d8dfea; border-radius: 10px; background: #f8fafd; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid #0b7cff; outline-offset: 1px; }
+  form h2 { margin: 8px 0 0; padding-top: 18px; border-top: 1.5px solid #e3e8ef; font-size: 17px; color: #0d1a3a; }
+  .custom { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #33425c; }
+  #customRow[hidden] { display: none; }
+  .custom input { width: 100%; min-width: 0; }
+  #download { font: inherit; font-size: 16px; font-weight: 700; color: #fff; background: #0b7cff; border: 0; border-radius: 999px; padding: 13px; cursor: pointer; }
+  #download:focus-visible { outline: 3px solid #0d1a3a; outline-offset: 2px; }
+  #download:disabled { opacity: .6; cursor: progress; }
+  textarea { resize: vertical; min-height: 100px; }
+  input[type=file] { padding: 8px; }
+  input[type=range] { padding: 0; accent-color: #0b7cff; }
+
+  /* ---------- card (sized to match the sample at 1x) ---------- */
+  .card { width: 486px; max-width: 100%; background: #fff; border: 1.5px solid #dde3ec; border-radius: 26px; padding: 32.5px 19px 28px; box-shadow: 0 6px 24px rgba(30, 50, 90, .06); }
+  .head { display: flex; gap: 23.5px; align-items: flex-start; }
+  .avatar { position: relative; flex: 0 0 140px; height: 140px; }
+  .photo { position: relative; width: 140px; height: 140px; border-radius: 50%; overflow: hidden; background: #bde3fa;
+           display: grid; place-items: center; font-weight: 700; color: #4a86b8; touch-action: none; }
+  .photo.has-photo { cursor: grab; }
+  .photo.has-photo:active { cursor: grabbing; }
+  .photo:focus-visible { outline: 3px solid #0b7cff; outline-offset: 3px; }
+  .photo img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+  .dot { position: absolute; right: 2px; bottom: 8px; width: 29px; height: 29px; border-radius: 50%; background: #1fb26b; border: 3px solid #fff; }
+  .info { padding-top: 35px; min-width: 0; overflow-wrap: anywhere; }
+  .name { margin: 0; line-height: 1.2; font-weight: 700; color: #0d1a3a; }
+  .roles { margin: 6px 0 0; line-height: 28.5px; font-weight: 400; color: #33425c; }
+  .exp { margin: 3px 0 0; line-height: 22px; font-weight: 700; color: #1652c0; }
+  .card hr { border: 0; border-top: 1.5px solid #dfe4eb; margin: 9px 0 16px; }
+  .desc { margin: 0; line-height: 22.5px; color: #141e36; overflow-wrap: anywhere; }
+  .label { margin: 20px 0 10px; line-height: 20px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #1f3a5c; }
+  .skills { display: flex; flex-wrap: wrap; gap: 10px 10.5px; }
+  .chip { height: 35.5px; padding: 0 18.5px; line-height: 32.5px; border: 1.5px solid #d8dfea; border-radius: 999px; background: #f2f5fa; color: #1a2436; }
+  .hire { margin-top: 27px; height: 56px; line-height: 56px; border-radius: 999px; background: #0b7cff; color: #fff; text-align: center; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <!-- autocomplete=off stops browsers restoring typed values on refresh: nothing survives a reload -->
+  <form autocomplete="off" onsubmit="return false">
+    <h1>Profile Card Creator</h1>
+    <p>Everything stays in this browser tab. Refresh the page and it is all cleared.</p>
+
+    <label>Photo
+      <input id="photo" type="file" accept="image/*">
+    </label>
+    <label>Zoom <small>Drag the photo on the card (or focus it and use arrow keys) to pick the part that shows.</small>
+      <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" disabled>
+    </label>
+
+    <label>Full name
+      <input id="name" placeholder="Alex Morgan" maxlength="40">
+    </label>
+    <label>Roles <small>Separate with commas</small>
+      <input id="roles" placeholder="Python Developer, AI Engineer, Data Analytics" maxlength="90">
+    </label>
+    <label>Years of experience
+      <input id="years" type="number" min="0" max="60" step="0.5" placeholder="1">
+    </label>
+    <label>Short profile description
+      <textarea id="desc" maxlength="220" placeholder="Builds Python-powered applications, AI driven solutions, and data analytics workflows that turn complex information into practical business insights."></textarea>
+    </label>
+    <label>Core skills <small>Separate with commas</small>
+      <textarea id="skills" placeholder="Python, FastAPI, Django, React, REST APIs, SQL, PostgreSQL, Langchain, Langgraph, Agentic AI, Open AI, RAG, Power BI, Power App, Power Automate, Zapier"></textarea>
+    </label>
+
+    <h2>Download</h2>
+    <label>Image aspect ratio
+      <select id="ratio">
+        <option value="2:3" selected>2 : 3 Portrait (like the sample)</option>
+        <option value="1:1">1 : 1 Square</option>
+        <option value="4:5">4 : 5 Portrait post</option>
+        <option value="9:16">9 : 16 Story</option>
+        <option value="16:9">16 : 9 Landscape</option>
+        <option value="custom">Custom…</option>
+      </select>
+    </label>
+    <label id="customRow" hidden>Custom ratio <small>Width : height, e.g. 3 : 4 or 1080 : 1350</small>
+      <span class="custom">
+        <input id="rw" type="number" min="1" step="any" value="3" aria-label="Custom ratio width"> :
+        <input id="rh" type="number" min="1" step="any" value="4" aria-label="Custom ratio height">
+      </span>
+    </label>
+    <button type="button" id="download">Download card as image</button>
+  </form>
+
+  <article class="card" aria-label="Profile card preview">
+    <!-- Font sizes live inside the card, marked !important: the image library copies this block into the export
+         and rounds every other font size down (floor - 0.1px), which would make text wrap differently. -->
+    <style>
+      .photo { font-size: 44px !important; }
+      .name { font-size: 25px !important; }
+      .roles { font-size: 21px !important; }
+      .exp { font-size: 16.5px !important; }
+      .desc { font-size: 16.75px !important; }
+      .label { font-size: 16.5px !important; }
+      .chip { font-size: 17px !important; }
+      .hire { font-size: 21px !important; }
+    </style>
+    <div class="head">
+      <div class="avatar">
+        <div class="photo" id="cPhoto" tabindex="0" aria-label="Photo position: drag, or use arrow keys">
+          <span id="cInitials"></span>
+          <img id="cImg" alt="" hidden>
+        </div>
+        <span class="dot"></span>
+      </div>
+      <div class="info">
+        <h2 class="name" id="cName"></h2>
+        <p class="roles" id="cRoles"></p>
+        <p class="exp" id="cExp"></p>
+      </div>
+    </div>
+    <hr>
+    <p class="desc" id="cDesc"></p>
+    <div class="label">Core skills</div>
+    <div class="skills" id="cSkills"></div>
+    <div class="hire" id="cHire"></div>
+  </article>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const val = id => $(id).value.trim() || $(id).placeholder;   // empty field -> show the example text
+const list = s => s.split(/[,|]/).map(t => t.trim()).filter(Boolean);
+
+function render() {
+  const name = val('name'), years = val('years');
+  $('cName').textContent = name;
+  $('cRoles').textContent = list(val('roles')).join(' | ');
+  $('cExp').textContent = `${years} year${years == 1 ? '' : 's'}+ experience`;
+  $('cDesc').textContent = val('desc');
+  $('cSkills').replaceChildren(...list(val('skills')).map(s =>
+    Object.assign(document.createElement('span'), { className: 'chip', textContent: s })));
+  $('cHire').textContent = 'Hire ' + name.split(/\s+/)[0];
+  $('cInitials').textContent = name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+}
+document.querySelector('form').addEventListener('input', render);
+render();
+
+// ---------- photo: pick the visible part (pan + zoom inside the circle) ----------
+const D = 140, img = $('cImg'), box = $('cPhoto');
+let nat = null, zoom = 1, x = 0, y = 0;
+const cover = () => Math.max(D / nat.w, D / nat.h);   // scale at which the photo just fills the circle
+
+// keeps the photo covering the whole circle, so no empty edge ever shows
+function clamp(v, size) { return Math.min(0, Math.max(D - size, v)); }
+console.assert(clamp(10, 200) === 0 && clamp(-100, 200) === -60 && clamp(-30, 200) === -30, 'clamp self-check');
+
+function place() {
+  const s = cover() * zoom, w = nat.w * s, h = nat.h * s;
+  x = clamp(x, w); y = clamp(y, h);
+  Object.assign(img.style, { width: w + 'px', height: h + 'px', left: x + 'px', top: y + 'px' });
+}
+
+$('photo').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (img.src) URL.revokeObjectURL(img.src);
+  img.src = URL.createObjectURL(f);   // in-memory only, never uploaded or saved
+});
+img.onload = () => {
+  nat = { w: img.naturalWidth, h: img.naturalHeight };
+  zoom = 1; $('zoom').value = 1; $('zoom').disabled = false;
+  x = (D - nat.w * cover()) / 2; y = (D - nat.h * cover()) / 2;   // start centred
+  place();
+  img.hidden = false; box.classList.add('has-photo');
+};
+img.onerror = () => alert('That file could not be opened as an image. Please choose a JPG, PNG or WebP.');
+
+$('zoom').addEventListener('input', e => {   // zoom around the circle's centre
+  const k = +e.target.value / zoom;
+  zoom = +e.target.value;
+  x = D / 2 - (D / 2 - x) * k; y = D / 2 - (D / 2 - y) * k;
+  place();
+});
+
+box.addEventListener('pointerdown', e => {
+  if (!nat) return;
+  box.setPointerCapture(e.pointerId);
+  let px = e.clientX, py = e.clientY;
+  box.onpointermove = m => { x += m.clientX - px; y += m.clientY - py; px = m.clientX; py = m.clientY; place(); };
+  box.onpointerup = box.onpointercancel = () => { box.onpointermove = null; };
+});
+box.addEventListener('keydown', e => {
+  const step = { ArrowLeft: [5, 0], ArrowRight: [-5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key];
+  if (!nat || !step) return;
+  e.preventDefault(); x += step[0]; y += step[1]; place();
+});
+
+// ---------- download as image ----------
+const BG = '#f6f8fc', MARGIN = 13.5, SCALE = 3;   // MARGIN = side space in the sample image (27px at 2x)
+$('ratio').addEventListener('change', e => { $('customRow').hidden = e.target.value !== 'custom'; });
+
+$('download').addEventListener('click', async () => {
+  const [rw, rh] = $('ratio').value === 'custom' ? [+$('rw').value, +$('rh').value] : $('ratio').value.split(':').map(Number);
+  const r = rw / rh;
+  if (!(r >= 0.25 && r <= 4)) return alert('Please enter a ratio between 1 : 4 and 4 : 1, for example 3 : 4.');
+  if (!window.htmlToImage) return alert('The image tool could not load. Check your internet connection and refresh.');
+
+  const btn = $('download'), card = document.querySelector('.card');
+  const { width: cw, height: ch } = card.getBoundingClientRect();
+  // smallest frame of ratio r that still leaves MARGIN of space on every side of the card
+  const W = Math.ceil(Math.max(cw + 2 * MARGIN, (ch + 2 * MARGIN) * r)), H = Math.round(W / r);
+  btn.disabled = true; btn.textContent = 'Preparing image…';
+  try {
+    const canvas = await htmlToImage.toCanvas(card, {
+      width: W, height: H, pixelRatio: SCALE,
+      // the library also resizes the card to width/height, so pin its real size and centre it with margins
+      style: { width: cw + 'px', height: ch + 'px', maxWidth: 'none', margin: `${(H - ch) / 2}px ${(W - cw) / 2}px` },
+    });
+    const ctx = canvas.getContext('2d');
+    ctx.globalCompositeOperation = 'destination-over';   // paint the background behind the card
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    Object.assign(document.createElement('a'), {
+      href: canvas.toDataURL('image/png'),
+      download: val('name').replace(/[^\p{L}\p{N}]+/gu, '-') + '-profile-card.png',
+    }).click();
+  } catch (err) {
+    alert('Could not create the image: ' + (err.message || err));
+  } finally {
+    btn.disabled = false; btn.textContent = 'Download card as image';
+  }
+});
+</script>
+</body>
+</html>
